@@ -1,0 +1,52 @@
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_prefix="WASP_", extra="ignore")
+
+    env: str = "dev"
+    database_url: str = "postgresql+psycopg://wasp:wasp@localhost:15432/wasp"
+    redis_url: str = "redis://localhost:6379/0"
+    celery_eager: bool = True
+
+    storage_backend: str = "local"  # "local" | "s3"
+    local_storage_dir: str = "./data/documents"
+
+    s3_endpoint: str = "http://localhost:8333"
+    s3_access_key: str = "wasp"
+    s3_secret_key: str = "wasp-secret"
+    s3_bucket: str = "wasp-documents"
+
+    jwt_secret: str = "dev-only-insecure-secret-change-me-0000"
+    jwt_algorithm: str = "HS256"
+    jwt_ttl_minutes: int = 60 * 8
+
+    cors_origins: list[str] = ["http://localhost:5173"]
+
+    # Extracted values below this confidence are flagged for human verification.
+    low_confidence_threshold: float = 0.80
+
+    # Monitoring (alerts). Day counts are deliberately simple policy knobs for the demo.
+    monitoring_interval_seconds: int = 3600
+    expiry_warning_days: int = 90  # certificate expiring within this → medium alert
+    expiry_urgent_days: int = 30  # ... within this → high
+    clarification_response_days: int = 15  # institution must respond within this
+    review_sla_days: int = 7  # reviewer should act within this
+    escalate_after_days: int = 7  # overdue this long → escalated
+
+    # Local ONNX embedding model (fastembed, no GPU/torch). Dimension must match the model.
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_dim: int = 384
+    model_cache_dir: str = "./data/models"
+
+    # Local in-process edge LLM (Hugging Face transformers, no Ollama required).
+    llm_enabled: bool = True
+    llm_model_id: str = "F:/Zenith-AI/models/Zenith-4B"
+    llm_max_new_tokens: int = 220
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
