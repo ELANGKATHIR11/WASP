@@ -1,7 +1,7 @@
 """Add TOTP MFA fields on users and immutable rbac_blocks ledger table.
 
 Revision ID: d9a4e1c2f7b0
-Revises: bc942b193af1
+Revises: 0643ce03aff5
 Create Date: 2026-12-16
 """
 
@@ -10,7 +10,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = "d9a4e1c2f7b0"
-down_revision = "bc942b193af1"
+down_revision = "0643ce03aff5"
 branch_labels = None
 depends_on = None
 
