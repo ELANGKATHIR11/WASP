@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router";
+import { ApiError } from "../api";
 import { useAuth } from "../auth";
 import { Mark } from "../components/Layout";
 import { Button, ErrorText, Field, Pill, inputClass } from "../components/ui";
@@ -36,12 +37,20 @@ export default function Login() {
           setMfaToken(res.mfaToken);
         }
       }
-    } catch {
-      setError(
-        mfaToken
-          ? "Invalid authenticator or backup code."
-          : "That email and password don't match an account.",
-      );
+    } catch (err) {
+      if (err instanceof ApiError && err.status >= 500) {
+        setError("Service unavailable — the backend server could not be reached. Please try again.");
+      } else if (err instanceof ApiError && err.status === 429) {
+        setError(err.message || "Too many failed login attempts. Please wait and try again.");
+      } else if (!(err instanceof ApiError)) {
+        setError("Network error — unable to reach the server.");
+      } else {
+        setError(
+          mfaToken
+            ? "Invalid authenticator or backup code."
+            : "That email and password don't match an account.",
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -100,6 +109,8 @@ export default function Login() {
             {mfaToken ? (
               <Field label="Authenticator or backup code">
                 <input
+                  id="login-mfa-code"
+                  name="mfa_code"
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
@@ -114,6 +125,8 @@ export default function Login() {
               <>
                 <Field label="Email">
                   <input
+                    id="login-email"
+                    name="email"
                     type="email"
                     autoComplete="username"
                     required
@@ -124,6 +137,8 @@ export default function Login() {
                 </Field>
                 <Field label="Password">
                   <input
+                    id="login-password"
+                    name="password"
                     type="password"
                     autoComplete="current-password"
                     required
