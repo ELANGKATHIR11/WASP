@@ -222,7 +222,7 @@ def _load_polarflash():
         from polarflash import AutoEngine, PFlashReader  # type: ignore[import-not-found]
 
         reader = PFlashReader(str(model_path))
-        engine = AutoEngine(reader) if hasattr(AutoEngine, "__call__") else AutoEngine()
+        engine = AutoEngine(reader) if callable(AutoEngine) else AutoEngine()
         logger.info("Loaded local PolarFlash Gemma4-2B failsafe from %s", model_path)
         return ("polarflash", engine, reader)
     except Exception as exc:
@@ -239,7 +239,11 @@ def _polarflash_local(system_prompt: str, user_prompt: str) -> str | None:
     if loaded is None:
         return None
     _, engine, _reader = loaded
-    prompt = f"<start_of_turn>system\n{system_prompt}<end_of_turn>\n<start_of_turn>user\n{user_prompt}<end_of_turn>\n<start_of_turn>model\n"
+    prompt = (
+        f"<start_of_turn>system\n{system_prompt}<end_of_turn>\n"
+        f"<start_of_turn>user\n{user_prompt}<end_of_turn>\n"
+        "<start_of_turn>model\n"
+    )
     started = time.monotonic()
     try:
         max_tokens = get_settings().llm_max_new_tokens
@@ -264,7 +268,7 @@ def _polarflash_local(system_prompt: str, user_prompt: str) -> str | None:
 def generate_text(
     system_prompt: str, user_prompt: str, fallback: str, task: str = "general"
 ) -> str:
-    """Cloud model for the task's tier, else PolarFlash Gemma4-2B failsafe, else HF local, else deterministic fallback."""
+    """Cloud model for the task's tier, else PolarFlash Gemma4-2B, else HF local, else fallback."""
     tier = complexity(task, user_prompt)
     key = (tier, system_prompt, user_prompt)
     if key in _answers:

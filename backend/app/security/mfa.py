@@ -39,7 +39,8 @@ def totp_at(secret: str, timestamp: int | None = None, *, period: int = TOTP_PER
     msg = struct.pack(">Q", counter)
     digest = hmac.new(key, msg, hashlib.sha1).digest()
     offset = digest[-1] & 0x0F
-    code_int = (struct.unpack(">I", digest[offset : offset + 4])[0] & 0x7FFFFFFF) % (10**TOTP_DIGITS)
+    raw_int = struct.unpack(">I", digest[offset : offset + 4])[0] & 0x7FFFFFFF
+    code_int = raw_int % (10**TOTP_DIGITS)
     return f"{code_int:0{TOTP_DIGITS}d}"
 
 
