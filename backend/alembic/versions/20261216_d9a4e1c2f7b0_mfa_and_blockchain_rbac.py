@@ -26,10 +26,10 @@ def upgrade() -> None:
     op.create_table(
         "rbac_blocks",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("block_index", sa.Integer(), nullable=False, unique=True),
+        sa.Column("block_index", sa.Integer(), nullable=False),
         sa.Column("prev_hash", sa.String(length=64), nullable=False),
         sa.Column("merkle_root", sa.String(length=64), nullable=False),
-        sa.Column("block_hash", sa.String(length=64), nullable=False, unique=True),
+        sa.Column("block_hash", sa.String(length=64), nullable=False),
         sa.Column("signature", sa.String(length=64), nullable=False),
         sa.Column("action", sa.String(length=32), nullable=False),
         sa.Column("actor_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("users.id"), nullable=True),

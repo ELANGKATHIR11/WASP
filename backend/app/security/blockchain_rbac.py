@@ -82,7 +82,7 @@ class RbacBlock(Base):
     actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     target_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     role: Mapped[str] = mapped_column(String(64))
-    permissions: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    permissions: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default="[]")
     reason: Mapped[str | None] = mapped_column(String(512), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
