@@ -12,6 +12,10 @@ x-backend-env: &backend-env
   # Optional cloud LLM keys, read from the git-ignored .env. Empty means fallback text only.
   WASP_GEMINI_API_KEY: ${WASP_GEMINI_API_KEY:-}
   WASP_GROQ_API_KEY: ${WASP_GROQ_API_KEY:-}
+  # Local Gemma4-2B PolarFlash failsafe (mounted from F:\POLAR-FLASH).
+  WASP_POLARFLASH_ENABLED: ${WASP_POLARFLASH_ENABLED:-true}
+  WASP_POLARFLASH_PACKAGE_DIR: /polarflash
+  WASP_POLARFLASH_MODEL_PATH: /polarflash/models/gemma-4-E2B/gemma-4-E2B_it.pflash
 
 services:
   db:
@@ -56,7 +60,7 @@ services:
       sh -c "alembic upgrade head && python -m app.seed &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     ports: ["8000:8000"]
-    volumes: [./backend:/app, ./data:/data, models:/models]
+    volumes: [./backend:/app, ./data:/data, models:/models, "${WASP_POLARFLASH_DIR:-F:/POLAR-FLASH}:/polarflash:ro"]
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -68,7 +72,7 @@ services:
     # Bounded concurrency: each process holds OCR and (once a handbook is loaded) the
     # embedding model in memory; 4 keeps a demo laptop responsive.
     command: celery -A app.worker worker -Q default,documents,monitoring --concurrency 4 --loglevel=info
-    volumes: [./backend:/app, ./data:/data, models:/models]
+    volumes: [./backend:/app, ./data:/data, models:/models, "${WASP_POLARFLASH_DIR:-F:/POLAR-FLASH}:/polarflash:ro"]
     depends_on:
       backend: { condition: service_started }
 
