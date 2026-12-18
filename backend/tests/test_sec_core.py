@@ -2,7 +2,10 @@ from app.security.native import scrub_pii, sha256_hex, verify_magic_bytes
 
 
 def test_scrub_pii_redacts_sensitive_tokens():
-    raw = "Dean email dean@college.edu, PAN ABCDE1234F, phone +91-9876543210, key AIzaSyD1234567890abcdef"
+    raw = (
+        "Dean email dean@college.edu, PAN ABCDE1234F, "
+        "phone +91-9876543210, key AIzaSyD1234567890abcdef"
+    )
     scrubbed = scrub_pii(raw)
     assert "[REDACTED_EMAIL]" in scrubbed
     assert "[REDACTED_PAN]" in scrubbed
