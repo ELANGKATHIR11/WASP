@@ -36,9 +36,7 @@ IMMUTABLE_PARAMS = {"doc_type", "field"}  # which evidence a rule reads; changin
 def sync_rules(db: Session) -> None:
     """Upsert rules.yaml. Definitions come from the file; verification state (status, citation)
     is owned by the database, so re-syncing never un-verifies a rule an admin approved."""
-    existing = {
-        (r.rule_code, r.version): r for r in db.scalars(select(ComplianceRule))
-    }
+    existing = {(r.rule_code, r.version): r for r in db.scalars(select(ComplianceRule))}
     for spec in yaml.safe_load(RULES_FILE.read_text()):
         if spec["evaluator"] not in EVALUATORS:
             raise ValueError(f"{spec['code']}: unknown evaluator {spec['evaluator']}")
