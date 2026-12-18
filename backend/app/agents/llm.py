@@ -21,6 +21,7 @@ from typing import Literal
 import httpx
 
 from app.config import get_settings
+from app.security.native import scrub_pii, sha256_hex
 
 logger = logging.getLogger(__name__)
 
@@ -269,18 +270,19 @@ def generate_text(
     system_prompt: str, user_prompt: str, fallback: str, task: str = "general"
 ) -> str:
     """Cloud model for the task's tier, else PolarFlash Gemma4-2B, else HF local, else fallback."""
-    tier = complexity(task, user_prompt)
-    key = (tier, system_prompt, user_prompt)
+    safe_prompt = scrub_pii(user_prompt)
+    tier = complexity(task, safe_prompt)
+    key = sha256_hex(f"{tier}\x00{system_prompt}\x00{safe_prompt}".encode())
     if key in _answers:
         return _answers[key]
-    text = _cloud(tier, system_prompt, user_prompt)
+    text = _cloud(tier, system_prompt, safe_prompt)
     if text:
         if len(_answers) >= CACHE_SIZE:
             _answers.pop(next(iter(_answers)))  # drop the oldest
         _answers[key] = text
         return text
     return (
-        _polarflash_local(system_prompt, user_prompt)
-        or _local(system_prompt, user_prompt)
+        _polarflash_local(system_prompt, safe_prompt)
+        or _local(system_prompt, safe_prompt)
         or fallback
     )
